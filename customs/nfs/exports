@@ -10,4 +10,4 @@
 #
 
 # Esporto tutto il rootfs su NFS in read only
-/ 192.168.1.0/255.255.255.0(ro,no_root_squash,subtree_check)
+# / 192.168.1.0/255.255.255.0(ro,no_root_squash,subtree_check)

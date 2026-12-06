@@ -73,6 +73,9 @@ sudo apt-get install build-essential autotools-dev autoconf automake autoconf-ar
   * copia `sudo cp /home/pi/GGRasp/customs/cron.d/my-crontab /etc/cron.d/my-crontab`
   * link nella home: `ln -s /etc/cron.d/my-crontab /home/pi/my-crontab`
 * NFS server: `sudo ln -sf /home/pi/GGRasp/customs/nfs/exports /etc/exports`
+  > Nota (12/2026): con l'overlayfs attivo `/` non è esportabile ("exportfs: / does not support NFS export"),
+  > quindi l'export del rootfs è commentato. Il servizio resta attivo: per usarlo, esportare una cartella
+  > di `/home` (es. `/home/pi/workspace`) in `customs/nfs/exports` e `sudo exportfs -ra`.
 * sincronizzazione HOME precedente
 
 ## Abilitato filesystem in readonly
