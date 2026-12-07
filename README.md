@@ -177,11 +177,11 @@ Verificare che il metodo funzioni:
         mixer_control   "Headphone"
     }
     ```
-* installato UPMPDCLI:
+* installato UPMPDCLI (chiave del repository aggiornata 09/2025, vedi
+  [storico](docs/storico/2025-09-vscode-e-chiave-upmpdcli.md)):
   ```
-  sudo nano /etc/apt/sources.list.d/upmpdcli.list
-  -- aggiunta riga
-  deb http://www.lesbonscomptes.com/upmpdcli/downloads/raspbian/ buster main
+  sudo wget -O /usr/share/keyrings/lesbonscomptes.gpg https://www.lesbonscomptes.com/pages/lesbonscomptes.gpg
+  echo "deb [signed-by=/usr/share/keyrings/lesbonscomptes.gpg] http://www.lesbonscomptes.com/upmpdcli/downloads/raspbian/ buster main" | sudo tee /etc/apt/sources.list.d/upmpdcli-rbuster.list
 
   sudo apt-get update
   sudo apt-get install upmpdcli
@@ -302,30 +302,9 @@ ottenere i plugin anche su ambiente Core.
 
 ### Comandi
 
-**primo avvio**:
+**avvio** (versione fissata, aggiornato 12/2026):
 
 ```
-docker run --init -d \
-  --name homeassistant \
-  --restart=unless-stopped \
-  -v /etc/localtime:/etc/localtime:ro \
-  -v /home/pi/hass:/config \
-  --network=host \
-  homeassistant/raspberrypi3-homeassistant:stable
-```
-
-**riavvio**: `docker restart homeassistant`
-
-**accesso alla shell**: `docker exec -it homeassistant bash`
-
-### Aggiornamento
-
-[](https://www.home-assistant.io/common-tasks/container/)
-
-```
-docker pull ghcr.io/home-assistant/raspberrypi3-homeassistant:stable
-docker stop homeassistant
-docker rm homeassistant
 docker run -d \
   --name homeassistant \
   --restart=unless-stopped \
@@ -333,39 +312,36 @@ docker run -d \
   -e TZ=Europe/Rome \
   -v /home/pi/hass:/config \
   --network=host \
-  ghcr.io/home-assistant/raspberrypi3-homeassistant:stable
+  ghcr.io/home-assistant/raspberrypi3-homeassistant:2023.5.3
 ```
 
-## Aggiornamento sistema 08/09/2025
+> Le immagini a 32 bit (`raspberrypi3`) non ricevono piu' aggiornamenti: l'ultima e' la 2025.11.3
+> e il tag `:stable` punta a quella. Usare sempre un tag di versione esplicito, quello indicato qui.
 
-Dato che VSCode non permette più di collegarsi tramite SSH e Remote Development ho tentato di aggiornare il sistema operativo e la LIBC.
+**riavvio**: `docker restart homeassistant`
 
-```sh
-15:55:10.719] > [2025-09-08 15:55:10] error This machine does not meet Visual Studio Code Server's prerequisites, expected either...
->
-> * find GLIBCXX >= v3.4.26 (but found v3.4.25 instead) for GNU environments
-> * find /lib/ld-musl-x86_64.so.1, which is required to run the Visual Studio Code Server in musl environments
+**accesso alla shell**: `docker exec -it homeassistant bash`
+
+**controllo configurazione**: `docker exec homeassistant python -m homeassistant --script check_config --config /config`
+
+### Aggiornamento
+
+[Riferimento ufficiale](https://www.home-assistant.io/common-tasks/container/)
+
+```
+V=<nuova versione>
+docker pull ghcr.io/home-assistant/raspberrypi3-homeassistant:$V
+docker stop homeassistant
+docker rm homeassistant
+# docker run come sopra, con il tag $V
 ```
 
-e il comando `strings /usr/lib/arm-linux-gnueabihf/libstdc++.so.6 | grep GLIBCXX` in effetti non elenca la `GLIBCXX 3.4.26`.
+Dopo l'aggiornamento riportare la nuova versione nel comando di avvio qui sopra.
 
-Ho provato ad aggiorare la `libstdc++` ma non ci sono aggiornamenti disponibili:
+# Manutenzione
 
-```sh
-sudo apt-get install --only-upgrade libstdc++6
-Lettura elenco dei pacchetti... Fatto
-Generazione albero delle dipendenze       
-Lettura informazioni sullo stato... Fatto
-libstdc++6 è già alla versione più recente (8.3.0-6+rpi1).
-```
-
-### Aggiornamento chiave upnp
-
-Seguire guida: https://www.lesbonscomptes.com/pages/signatures.html#APT-IMPORT
-
-```sh
-cd /usr/share/keyrings
-sudo mv lesbonscomptes.gpg lesbonscomptes.gpg.SAVE
-sudo wget https://www.lesbonscomptes.com/pages/lesbonscomptes.gpg
-sudo apt update
-```
+* Procedure periodiche e di ripristino (controllo SD, backup, verifica pacchetti):
+  [docs/manutenzione.md](docs/manutenzione.md)
+* Storico interventi:
+  * [09/2025 - VS Code Remote-SSH non supportato, chiave repository upmpdcli](docs/storico/2025-09-vscode-e-chiave-upmpdcli.md)
+  * [12/2026 - Guasto SD e clonazione su SD da 16 GB](docs/storico/2026-12-guasto-sd.md)
