@@ -24,8 +24,14 @@ Lettura informazioni sullo stato... Fatto
 libstdc++6 è già alla versione più recente (8.3.0-6+rpi1).
 ```
 
-**Esito:** su buster la `libstdc++` resta alla 8.3: VS Code Remote-SSH non e' piu' utilizzabile
-sulla GGRasp. Si risolve solo con il passaggio a un sistema piu' recente (migrazione a 64 bit).
+**Esito:** su buster la `libstdc++` resta alla 8.3: VS Code Remote-SSH (e Remote-Tunnels, che
+installa lo stesso server) non e' piu' utilizzabile sulla GGRasp. Si risolve solo con il passaggio
+a un sistema piu' recente (migrazione a 64 bit).
+
+**Soluzione adottata (12/2026):** l'estensione **SSH FS** (`Kelvin.vscode-sshfs`), che lavora via
+SFTP e non installa nulla sulla GGRasp. Errore identico verificato con VS Code 1.145 il 26/12/2026.
+Configurazione in [manutenzione.md](../manutenzione.md#modificare-i-file-da-vs-code-ssh-fs).
+
 Nota: VS Code Remote-SSH inoltrava l'agente SSH del PC, ed e' cosi' che i push su GitHub dalla
 GGRasp funzionavano senza chiave registrata; ora la chiave della GGRasp e' registrata su GitHub.
 

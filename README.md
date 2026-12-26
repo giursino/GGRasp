@@ -267,6 +267,11 @@ utilizzare il file `knxd.ini` presente nell'home.
   KNXD_OPTS=/home/pi/knxd.ini
 ```
 
+Nota: `knxd.ini` sceglie l'interfaccia per numero (`bus = 1`, `device = 4`). Con anche
+l'interfaccia USB By-me collegata, la KNX (`28c2:001a`) deve risultare `Device 004` in `lsusb`:
+se le due USB vengono scambiate knxd non parte (`knxusb.driver: setup knxusb.driver: failed`).
+In quel caso scambiarle di nuovo a Pi spento.
+
 Aggiungere al file di configurazione di `udev` l'interfaccia KNX USB
 
 ```
@@ -340,8 +345,8 @@ Dopo l'aggiornamento riportare la nuova versione nel comando di avvio qui sopra.
 
 # Manutenzione
 
-* Procedure periodiche e di ripristino (controllo SD, backup, verifica pacchetti):
+* Procedure periodiche e di ripristino (controllo SD, backup, verifica pacchetti, VS Code con SSH FS):
   [docs/manutenzione.md](docs/manutenzione.md)
 * Storico interventi:
-  * [09/2025 - VS Code Remote-SSH non supportato, chiave repository upmpdcli](docs/storico/2025-09-vscode-e-chiave-upmpdcli.md)
-  * [12/2026 - Guasto SD e clonazione su SD da 16 GB](docs/storico/2026-12-guasto-sd.md)
+  * [09/2025 - VS Code Remote-SSH non supportato (soluzione SSH FS), chiave repository upmpdcli](docs/storico/2025-09-vscode-e-chiave-upmpdcli.md)
+  * [11-12/2026 - Guasti SD e clonazioni (ora su SanDisk 32 GB)](docs/storico/2026-12-guasto-sd.md)

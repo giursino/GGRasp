@@ -1,7 +1,8 @@
-# 11-12/2026 - Guasto SD e clonazione su SD da 16 GB
+# 11-12/2026 - Guasti SD e clonazioni
 
-La SD originale da 32 GB (2021) ha sviluppato settori illeggibili in due riprese.
-Il sistema ora gira su una SD da 16 GB clonata, con tre file di sistema ripristinati.
+La SD originale da 32 GB (2021) ha sviluppato settori illeggibili in due riprese ed e' stata
+clonata su una SD da 16 GB usata. Il 26/12 anche questa si e' rivelata difettosa (corrompeva file
+senza segnalare errori): il sistema ora gira su una **SanDisk da 32 GB nuova**.
 Le procedure riutilizzabili sono in [manutenzione.md](../manutenzione.md).
 
 ## 1° episodio (dal 07/11/2026): crash continui di Home Assistant
@@ -21,7 +22,7 @@ Le procedure riutilizzabili sono in [manutenzione.md](../manutenzione.md).
 * Sintomi: niente SSH, nessuna ripresa dopo togliere e ridare corrente.
 * SD letta sul PC Linux: filesystem puliti (`e2fsck -fn`), ma `badblocks` e poi `ddrescue`
   hanno trovato nuove zone illeggibili nella partizione 2 (sistema).
-* SD dichiarata guasta: conservata solo come riserva, non piu' usata.
+* SD dichiarata guasta e poi buttata.
 
 ## Clonazione
 
@@ -68,3 +69,67 @@ Note:
 Nessun servizio fallito, nessun errore SD, HA stabile senza riavvii, app da remoto e Google Home
 funzionanti, KNX in lettura e scrittura, cartelle `music` e `video` del NAS montate nel container.
 `nfs-server` falliva gia' dal 2021 (export di `/` incompatibile con overlayfs): export commentato.
+
+## 3° episodio (26/12/2026): GGRasp di nuovo bloccata, SD da 16 GB difettosa
+
+### Diagnosi sulla SD da 16 GB (letta sul PC Linux)
+
+* `e2fsck -fn` pulito su tutte le partizioni, database di HA integro (`PRAGMA integrity_check` = ok).
+* Errori di lettura intermittenti: `dd` ha dato I/O error sui settori 529664-530160 (partizione 1,
+  spazio libero), un secondo passaggio di `badblocks` invece 0 errori.
+* Log di HA: lentezza estrema dal 15/12 (un `history_stats` ha impiegato 2618 s), log fermo alle
+  22:19, poi `home-assistant.log.fault` del 16/12 02:03 con `Segmentation fault` nel thread di
+  discovery di pychromecast (`_poll_hosts`).
+* `config.txt` senza overclock; alimentatore ufficiale 5,1 V / 2,5 A, `vcgencmd get_throttled` = `0x0`.
+
+### Clonazione sulla SanDisk 32 GB
+
+* SanDisk 32 GB nuova (2020), verificata con `f3probe` (capacita' reale, 31914983424 byte).
+* Clonata l'intera SD da 16 GB con GNU ddrescue: 100%, nessun errore.
+* Partizione 3 estesa a tutto lo spazio libero (21,7 GB):
+
+  ```
+  echo ", +" | sudo sfdisk -N 3 /dev/sdX
+  sudo e2fsck -f /dev/sdX3
+  sudo resize2fs /dev/sdX3
+  ```
+
+### Kernel panic all'avvio
+
+Con entrambe le SD il Pi andava in **kernel panic dopo circa 7,8 s**, subito dopo l'initramfs, al
+lancio di systemd (visto collegando l'HDMI a una TV e filmando lo schermo: il Pi 3 non ha una
+seriale via USB). LED: rosso fisso, qualche lampeggio verde, poi spento; nessuna risposta in rete.
+
+Il controllo di integrita' dei pacchetti (vedi [manutenzione.md](../manutenzione.md)) ha trovato file
+**corrotti senza alcun errore di lettura**, oltre a quelli gia' ripristinati il 06/12:
+
+| File | Stato | Ripristinato da |
+| --- | --- | --- |
+| `/usr/lib/systemd/libsystemd-shared-241.so` | sha256 `d3b702da...` invece di `d43f4289...` (la copia ripristinata il 06/12 si era di nuovo corrotta): **causa del panic** | stesso `.deb` Debian `systemd 241-7~deb10u6` del 06/12 |
+| `/usr/lib/arm-linux-gnueabihf/libavahi-core.so.7.0.2` | checksum dpkg errato | snapshot.debian.org, `libavahi-core7 0.7-4+deb10u1` |
+| `/usr/lib/python3.7/lib-dynload/_decimal.cpython-37m-arm-linux-gnueabihf.so` | checksum dpkg errato | snapshot.debian.org, `libpython3.7-stdlib 3.7.3-2+deb10u3` |
+
+Verificato con `file` che le librerie fossero ELF ARM; `/etc` confrontato con il backup: nessuna
+differenza (a parte `fake-hwclock.data`); `e2fsck` pulito.
+
+**Conclusione:** la SD da 16 GB (gia' usata in passato) corrompe i dati senza segnalarlo. Buttata.
+
+### Dopo il primo avvio dalla SanDisk
+
+* Avvio regolare, `systemctl --failed` vuoto, nessun errore SD in `dmesg`, `throttled=0x0`,
+  `/home` 22 GB al 16%.
+* JSON di `/home/pi/hass/.storage` tutti validi; `git status` di `hass` invariato; cancellato un
+  `core` dump di HA.
+* Immagine di HA cancellata e riscaricata (`2023.5.3`, stesso digest), container ricreato.
+* **knxd non partiva** (`knxusb.driver: setup knxusb.driver: failed`, riavvio continuo). Sono
+  collegate due interfacce USB Vimar:
+
+  | ID USB | Dispositivo |
+  | --- | --- |
+  | `28c2:001a` | KNX-USB Interface (01847), usata da knxd |
+  | `c251:1101` | BY Me/USB Interface |
+
+  `knxd.ini` indica l'interfaccia per numero (`bus = 1`, `device = 4`) e dopo il riavvio la KNX era
+  diventata il device 5. Risolto **scambiando fisicamente le due USB** (a Pi spento): ora la KNX e'
+  di nuovo `Bus 001 Device 004` (`lsusb`). Configurazione non modificata.
+* Verificati app da fuori, "Ok Google" e KNX in entrambe le direzioni.
