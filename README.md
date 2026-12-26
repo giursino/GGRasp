@@ -350,3 +350,4 @@ Dopo l'aggiornamento riportare la nuova versione nel comando di avvio qui sopra.
 * Storico interventi:
   * [09/2025 - VS Code Remote-SSH non supportato (soluzione SSH FS), chiave repository upmpdcli](docs/storico/2025-09-vscode-e-chiave-upmpdcli.md)
   * [11-12/2026 - Guasti SD e clonazioni (ora su SanDisk 32 GB)](docs/storico/2026-12-guasto-sd.md)
+  * [26/12/2026 - Home Assistant: KNX, stazione meteo e irrigazione (con attivita' per la primavera)](docs/storico/2026-12-ha-knx-irrigazione.md)
